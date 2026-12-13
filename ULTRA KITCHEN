@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090e19">
+<title>SmartHome Ultra</title>
+
+<style>
+:root{
+--bg:#090e19;--panel:#111a2b;--panel2:#17243a;
+--line:#25344b;--text:#eef4ff;--muted:#8b9bb3;
+--blue:#528fff;--green:#36d6a0;--yellow:#f4bd59;
+--red:#ff687b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,Helvetica,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+width:230px;position:fixed;inset:0 auto 0 0;
+background:#0d1524;border-right:1px solid var(--line);
+padding:23px 14px;z-index:4
+}
+.brand{font-size:22px;font-weight:800;padding:8px 10px 30px}
+.brand span{color:var(--blue)}
+.brand small{display:block;color:var(--muted);font-size:10px;
+letter-spacing:3px;margin-top:6px}
+.nav-title{font-size:10px;color:var(--muted);
+letter-spacing:2px;padding:12px}
+.nav{
+width:100%;padding:13px;border:0;border-radius:9px;
+background:transparent;color:#a8b6cb;text-align:left;
+margin:3px 0
+}
+.nav:hover,.nav.active{background:#1b2d49;color:white}
+.main{margin-left:230px;width:calc(100% - 230px);padding:27px}
+.topbar{display:flex;justify-content:space-between;
+align-items:center;gap:12px;margin-bottom:25px}
+h1{font-size:25px;margin:0}
+h2{font-size:16px;margin:0}
+.muted{font-size:12px;color:var(--muted);margin-top:6px}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);
+gap:13px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);
+border-radius:14px;padding:18px;margin-bottom:15px;min-width:0}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-number{font-size:29px;font-weight:750;margin-top:14px}
+.stat-icon{float:right;color:var(--blue);font-size:20px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid var(--line);
+background:var(--panel2);color:white;font-size:12px}
+.btn.primary{background:var(--blue);border-color:var(--blue)}
+.btn.green{background:#126b50;border-color:#126b50}
+.btn.red{background:#702b3a;border-color:#702b3a}
+.btn:hover{filter:brightness(1.15)}
+input,select{
+width:100%;padding:12px;background:#0c1525;color:white;
+border:1px solid var(--line);border-radius:8px;outline:none
+}
+input:focus,select:focus{border-color:var(--blue)}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+.toolbar{display:grid;grid-template-columns:1fr 180px;gap:10px;margin:15px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:690px}
+th,td{padding:13px 9px;border-bottom:1px solid var(--line);
+text-align:left;font-size:12px}
+th{color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px}
+.good{background:#123c32;color:#58e0ae}
+.low{background:#493719;color:#ffd17b}
+.out{background:#49232d;color:#ff8292}
+.exp{background:#49232d;color:#ff8292}
+.actions{display:flex;gap:5px}
+.actions button{padding:7px 9px;font-size:10px}
+.head{display:flex;justify-content:space-between;align-items:center;
+gap:10px;flex-wrap:wrap}
+.alert{padding:12px 0;border-bottom:1px solid var(--line);
+font-size:12px;display:flex;justify-content:space-between;gap:10px}
+.empty{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#modal{display:none;position:fixed;inset:0;background:#000b;
+z-index:10;align-items:center;justify-content:center;padding:14px}
+.modalbox{background:var(--panel);border:1px solid var(--line);
+padding:22px;border-radius:15px;width:100%;max-width:520px;
+max-height:90vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center}
+#toast{display:none;position:fixed;bottom:20px;right:20px;
+background:#1b2c46;border:1px solid #345174;padding:13px 18px;
+border-radius:9px;font-size:13px;z-index:20}
+canvas{width:100%;height:220px;display:block}
+video{width:100%;max-width:400px;border-radius:10px;margin-top:12px}
+.footer{font-size:11px;color:var(--muted);margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}
+.two{grid-template-columns:1fr}}
+@media(max-width:600px){
+.sidebar{width:62px;padding:15px 5px}
+.brand{font-size:0;padding:8px}
+.brand:first-letter{font-size:22px}
+.brand small,.nav-title,.nav span{display:none}
+.nav{text-align:center;padding:14px 3px;font-size:17px}
+.main{margin-left:62px;width:calc(100% - 62px);padding:16px 10px}
+h1{font-size:20px}
+.card{padding:13px}
+.stat-number{font-size:23px}
+.toolbar,.formgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+<div class="brand">🏠 SMART<span>HOME</span><small>ULTRA INVENTORY</small></div>
+<div class="nav-title">WORKSPACE</div>
+<button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+<button class="nav" data-page="inventory">▤ <span>Inventory</span></button>
+<button class="nav" data-page="alerts">⚑ <span>Stock Alerts</span></button>
+<button class="nav" data-page="scanner">▣ <span>Scanner</span></button>
+<button class="nav" data-page="reports">▥ <span>Reports</span></button>
+<div class="nav-title">SYSTEM</div>
+<button class="nav" onclick="clearAll()">⚙ <span>Clear Inventory</span></button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<div class="muted">Smart inventory management system</div>
+</div>
+<div class="muted">● LOCAL MODE</div>
+</header>
+
+<section class="page active" id="page-dashboard">
+<div class="cards">
+<div class="card"><div class="stat-label">Total products <span class="stat-icon">▤</span></div><div class="stat-number" id="total">0</div></div>
+<div class="card"><div class="stat-label">Total quantity <span class="stat-icon">▦</span></div><div class="stat-number" id="quantity">0</div></div>
+<div class="card"><div class="stat-label">Low stock <span class="stat-icon">⚑</span></div><div class="stat-number" id="low">0</div></div>
+<div class="card"><div class="stat-label">Out of stock <span class="stat-icon">!</span></div><div class="stat-number" id="out">0</div></div>
+</div>
+
+<div class="two">
+<div class="card">
+<div class="head"><h2>Stock Analytics</h2><span class="muted">Live overview</span></div>
+<canvas id="chart" width="500" height="230"></canvas>
+</div>
+<div class="card">
+<h2>Attention Required</h2>
+<div id="dashAlerts"></div>
+</div>
+</div>
+
+<div class="card">
+<div class="head">
+<h2>Recent Products</h2>
+<button class="btn primary" onclick="openAdd()">+ Add Product</button>
+</div>
+<div class="table-wrap">
+<table><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Status</th></tr></thead>
+<tbody id="recentRows"></tbody></table>
+</div>
+</div>
+</section>
+
+<section class="page" id="page-inventory">
+<div class="card">
+<div class="head">
+<div><h2>Product Inventory</h2><div class="muted">Manage all your products</div></div>
+<button class="btn primary" onclick="openAdd()">+ Add Product</button>
+</div>
+<div class="toolbar">
+<input id="search" placeholder="Search product or barcode..." oninput="renderInventory()">
+<select id="filter" onchange="renderInventory()">
+<option value="all">All products</option>
+<option value="good">In stock</option>
+<option value="low">Low stock</option>
+<option value="out">Out of stock</option>
+<option value="expired">Expired</option>
+<option value="soon">Expiring soon</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Product</th><th>Barcode</th><th>Quantity</th><th>Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="page" id="page-alerts">
+<div class="two">
+<div class="card"><h2>Out of Stock</h2><div id="outList"></div></div>
+<div class="card"><h2>Low Stock</h2><div id="lowList"></div></div>
+</div>
+<div class="card"><h2>Expiry Alerts</h2><div id="expiryList"></div></div>
+</section>
+
+<section class="page" id="page-scanner">
+<div class="card">
+<h2>Barcode Scanner</h2>
+<p class="muted">Use your camera if the browser supports barcode detection.</p>
+<button class="btn primary" onclick="startScanner()">Start Camera</button>
+<button class="btn" onclick="stopScanner()">Stop Camera</button>
+<video id="video" autoplay playsinline hidden></video>
+<p id="scanMessage" class="muted">Camera access may require HTTPS.</p>
+<label>Manual barcode entry</label>
+<input id="manualBarcode" placeholder="Enter barcode">
+<button class="btn" onclick="useBarcode()">Use Barcode</button>
+</div>
+</section>
+
+<section class="page" id="page-reports">
+<div class="cards">
+<div class="card"><div class="stat-label">Inventory value</div><div class="stat-number" id="value">₹0</div></div>
+<div class="card"><div class="stat-label">Total products</div><div class="stat-number" id="reportTotal">0</div></div>
+</div>
+<div class="card">
+<h2>Inventory Reports</h2>
+<p class="muted">Export and share your current stock information.</p>
+<div class="head" style="margin-top:18px">
+<button class="btn primary" onclick="exportCSV()">Download CSV</button>
+<button class="btn green" onclick="shareWhatsApp()">WhatsApp Report</button>
+<button class="btn" onclick="renderAll()">Refresh</button>
+</div>
+</div>
+</section>
+
+<div class="footer">SmartHome Ultra • Frontend-only inventory system • Browser LocalStorage</div>
+</main>
+</div>
+
+<div id="modal">
+<div class="modalbox">
+<div class="modalhead"><h2 id="modalTitle">Add Product</h2><button class="btn" onclick="closeModal()">✕</button></div>
+<input type="hidden" id="editId">
+<div class="formgrid">
+<div><label>Product name *</label><input id="pName" placeholder="Rice"></div>
+<div><label>Barcode</label><input id="pBarcode" placeholder="Barcode number"></div>
+<div><label>Quantity *</label><input id="pQty" type="number" min="0" step="any" value="1"></div>
+<div><label>Unit</label><select id="pUnit"><option>Packets</option><option>Pieces</option><option>Kg</option><option>Grams</option><option>Litres</option><option>Boxes</option><option>Bottles</option><option>Dozens</option></select></div>
+<div><label>Price per unit (₹)</label><input id="pPrice" type="number" min="0" step="any" value="0"></div>
+<div><label>Low-stock limit</label><input id="pLow" type="number" min="0" step="any" value="2"></div>
+<div><label>Category</label><input id="pCategory" placeholder="Grocery"></div>
+<div><label>Expiry date</label><input id="pExpiry" type="date"></div>
+</div>
+<p id="formMessage" class="muted"></p>
+<div class="head" style="margin-top:14px">
+<button class="btn primary" onclick="saveProduct()">Save Product</button>
+<button class="btn" onclick="closeModal()">Cancel</button>
+</div>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY="smarthome_ultra_inventory_v1";
+let products=loadData();
+let stream=null;
+let scanActive=false;
+let detector=null;
+let editId=null;
+
+const $=id=>document.getElementById(id);
+const n=v=>Number(v||0);
+
+function loadData(){
+ try{
+ const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+ return Array.isArray(data)?data:[];
+ }catch(e){return []}
+}
+function saveData(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(products));
+}
+function toast(msg){
+ $("toast").textContent=msg;
+ $("toast").style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>$("toast").style.display="none",2600);
+}
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function money(v){
+ return "₹"+n(v).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+function status(p){
+ if(n(p.quantity)<=0)return "out";
+ if(n(p.quantity)<=n(p.low))return "low";
+ return "good";
+}
+function expiry(p){
+ if(!p.expiry)return "none";
+ const today=new Date();today.setHours(0,0,0,0);
+ const d=new Date(p.expiry+"T00:00:00");
+ const days=Math.ceil((d-today)/86400000);
+ if(days<0)return "expired";
+ if(days<=30)return "soon";
+ return "normal";
+}
+function badge(p){
+ const s=status(p);
+ const names={good:"In Stock",low:"Low Stock",out:"Out of Stock"};
+ return `<span class="badge ${s}">${names[s]}</span>`;
+}
+function renderAll(){
+ renderDashboard();
+ renderInventory();
+ renderAlerts();
+ renderReports();
+}
+function renderDashboard(){
+ const lows=products.filter(p=>status(p)==="low");
+ const outs=products.filter(p=>status(p)==="out");
+ const goods=products.filter(p=>status(p)==="good");
+ $("total").textContent=products.length;
+ $("quantity").textContent=products.reduce((a,p)=>a+n(p.quantity),0);
+ $("low").textContent=lows.length;
+ $("out").textContent=outs.length;
+ $("recentRows").innerHTML=products.slice(-5).reverse().map(p=>`
+ <tr><td>${safe(p.name)}</td><td>${n(p.quantity)} ${safe(p.unit)}</td>
+ <td>${money(p.price)}</td><td>${badge(p)}</td></tr>`).join("")
+ ||`<tr><td colspan="4" class="empty">No products yet. Add your first product.</td></tr>`;
+ const attention=[...outs,...lows].slice(0,7);
+ $("dashAlerts").innerHTML=attention.map(p=>`
+ <div class="alert"><span>${safe(p.name)}<br><small>${n(p.quantity)} ${safe(p.unit)}</small></span>${badge(p)}</div>
+ `).join("")||`<div class="empty">Everything looks good.</div>`;
+ drawChart(goods.length,lows.length,outs.length);
+}
+function drawChart(g,l,o){
+ const c=$("chart"),ctx=c.getContext("2d");
+ const w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);
+ const values=[g,l,o],labels=["In stock","Low stock","Out of stock"];
+ const colors=["#36d6a0","#f4bd59","#ff687b"];
+ const max=Math.max(1,...values);
+ const base=h-40,barW=75,gap=65,start=65;
+ values.forEach((v,i)=>{
+ const bh=(v/max)*135;
+ ctx.fillStyle=colors[i];
+ ctx.beginPath();
+ ctx.roundRect(start+i*(barW+gap),base-bh,barW,bh,7);
+ ctx.fill();
+ ctx.fillStyle="#eef4ff";ctx.font="bold 15px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(v,start+i*(barW+gap)+barW/2,base-bh-10);
+ ctx.fillStyle="#9aaac1";ctx.font="12px Arial";
+ ctx.fillText(labels[i],start+i*(barW+gap)+barW/2,h-15);
+ });
+}
+function renderInventory(){
+ const q=($("search")?.value||"").toLowerCase();
+ const f=$("filter")?.value||"all";
+ const list=products.filter(p=>{
+ const match=(p.name||"").toLowerCase().includes(q)||(p.barcode||"").toLowerCase().includes(q);
+ const s=status(p),e=expiry(p);
+ return match&&(f==="all"||f===s||f===e);
+ });
+ $("rows").innerHTML=list.map(p=>`
+ <tr>
+ <td><strong>${safe(p.name)}</strong><br><small class="muted">${safe(p.category)}</small></td>
+ <td>${safe(p.barcode||"-")}</td>
+ <td>${n(p.quantity)} ${safe(p.unit)}</td>
+ <td>${money(p.price)}</td>
+ <td>${safe(p.expiry||"-")}</td>
+ <td>${badge(p)}${expiry(p)==="expired"?' <span class="badge exp">Expired</span>':expiry(p)==="soon"?' <span class="badge low">Expiring</span>':''}</td>
+ <td><div class="actions">
+ <button class="btn" onclick="editProduct('${p.id}')">Edit</button>
+ <button class="btn red" onclick="deleteProduct('${p.id}')">Delete</button>
+ </div></td>
+ </tr>`).join("")||`<tr><td colspan="7" class="empty">No matching products found.</td></tr>`;
+}
+function renderAlerts(){
+ const outs=products.filter(p=>status(p)==="out");
+ const lows=products.filter(p=>status(p)==="low");
+ const exps=products.filter(p=>["expired","soon"].includes(expiry(p)));
+ function listHTML(items,kind){
+ return items.map(p=>`<div class="alert"><span>${safe(p.name)}<br><small>${n(p.quantity)} ${safe(p.unit)}</small></span><span class="badge ${kind}">${kind==="out"?"Out of Stock":kind==="low"?"Low Stock":expiry(p)==="expired"?"Expired":"Expiring soon"}</span></div>`).join("")||`<div class="empty">No alerts.</div>`;
+ }
+ $("outList").innerHTML=listHTML(outs,"out");
+ $("lowList").innerHTML=listHTML(lows,"low");
+ $("expiryList").innerHTML=listHTML(exps,"exp");
+}
+function renderReports(){
+ $("value").textContent=money(products.reduce((a,p)=>a+n(p.quantity)*n(p.price),0));
+ $("reportTotal").textContent=products.length;
+}
+function openAdd(barcode=""){
+ editId=null;
+ $("modalTitle").textContent="Add Product";
+ $("editId").value="";
+ $("pName").value="";
+ $("pBarcode").value=barcode;
+ $("pQty").value=1;
+ $("pUnit").value="Packets";
+ $("pPrice").value=0;
+ $("pLow").value=2;
+ $("pCategory").value="Grocery";
+ $("pExpiry").value="";
+ $("formMessage").textContent="";
+ $("modal").style.display="flex";
+}
+function editProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ editId=p.id;
+ $("modalTitle").textContent="Edit Product";
+ $("pName").value=p.name;
+ $("pBarcode").value=p.barcode||"";
+ $("pQty").value=p.quantity;
+ $("pUnit").value=p.unit;
+ $("pPrice").value=p.price;
+ $("pLow").value=p.low;
+ $("pCategory").value=p.category||"";
+ $("pExpiry").value=p.expiry||"";
+ $("formMessage").textContent="";
+ $("modal").style.display="flex";
+}
+function closeModal(){$("modal").style.display="none"}
+function saveProduct(){
+ const name=$("pName").value.trim();
+ const quantity=n($("pQty").value),price=n($("pPrice").value),low=n($("pLow").value);
+ if(!name){$("formMessage").textContent="Enter a product name.";return}
+ if(quantity<0||price<0||low<0){$("formMessage").textContent="Values cannot be negative.";return}
+ const p={
+ id:editId||String(Date.now())+Math.random().toString(16).slice(2),
+ name,barcode:$("pBarcode").value.trim(),
+ quantity,unit:$("pUnit").value,price,low,
+ category:$("pCategory").value.trim()||"General",
+ expiry:$("pExpiry").value
+ };
+ if(editId){
+ const index=products.findIndex(x=>String(x.id)===String(editId));
+ if(index>=0)products[index]=p;
+ }else products.push(p);
+ saveData();closeModal();renderAll();
+ toast(editId?"Product updated":"Product added successfully");
+}
+function deleteProduct(id){
+ if(!confirm("Delete this product?"))return;
+ products=products.filter(p=>String(p.id)!==String(id));
+ saveData();renderAll();toast("Product deleted");
+}
+function clearAll(){
+ if(!products.length){toast("Inventory is already empty");return}
+ if(!confirm("Delete ALL inventory products? This cannot be undone."))return;
+ products=[];saveData();renderAll();toast("Inventory cleared");
+}
+function reportText(){
+ const outs=products.filter(p=>status(p)==="out");
+ const lows=products.filter(p=>status(p)==="low");
+ const exps=products.filter(p=>["expired","soon"].includes(expiry(p)));
+ return [
+ "🏠 SMART HOME ULTRA STOCK REPORT",
+ "Total products: "+products.length,
+ "",
+ "❌ OUT OF STOCK",
+ ...(outs.length?outs.map(p=>p.name):["None"]),
+ "",
+ "⚠️ LOW STOCK",
+ ...(lows.length?lows.map(p=>p.name+" — "+p.quantity+" "+p.unit):["None"]),
+ "",
+ "📅 EXPIRY ALERTS",
+ ...(exps.length?exps.map(p=>p.name+" — "+expiry(p)):["None"])
+ ].join("\n");
+}
+function shareWhatsApp(){
+ window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank");
+}
+function exportCSV(){
+ const rows=[["Name","Barcode","Quantity","Unit","Price","Low Stock","Category","Expiry"]];
+ products.forEach(p=>rows.push([p.name,p.barcode,p.quantity,p.unit,p.price,p.low,p.category,p.expiry]));
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="SmartHome-Inventory.csv";a.click();
+ URL.revokeObjectURL(url);
+ toast("CSV report downloaded");
+}
+
+/* BARCODE SCANNER */
+async function startScanner(){
+ if(!("BarcodeDetector" in window)){
+ $("scanMessage").textContent="Barcode detection is not supported by this browser. Use manual entry.";
+ return;
+ }
+ if(!navigator.mediaDevices?.getUserMedia){
+ $("scanMessage").textContent="Camera access is unavailable. Use manual entry.";
+ return;
+ }
+ try{
+ detector=new BarcodeDetector();
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+ $("video").srcObject=stream;
+ $("video").hidden=false;
+ scanActive=true;
+ $("scanMessage").textContent="Point the camera at a barcode.";
+ scanLoop();
+ }catch(e){
+ $("scanMessage").textContent="Camera permission denied or unavailable. Try HTTPS or manual entry.";
+ }
+}
+async function scanLoop(){
+ if(!scanActive)return;
+ try{
+ const codes=await detector.detect($("video"));
+ if(codes.length){
+ const code=codes[0].rawValue;
+ stopScanner();
+ $("scanMessage").textContent="Barcode detected: "+code;
+ openAdd(code);
+ return;
+ }
+ }catch(e){}
+ requestAnimationFrame(scanLoop);
+}
+function stopScanner(){
+ scanActive=false;
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;
+ $("video").srcObject=null;
+ $("video").hidden=true;
+}
+function useBarcode(){
+ const code=$("manualBarcode").value.trim();
+ if(!code){toast("Enter a barcode first");return}
+ openAdd(code);
+}
+
+/* NAVIGATION */
+document.querySelectorAll("[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=btn.dataset.page;
+ $("page-"+page).classList.add("active");
+ const titles={dashboard:"Dashboard",inventory:"Inventory",alerts:"Stock Alerts",scanner:"Barcode Scanner",reports:"Reports"};
+ $("pageTitle").textContent=titles[page];
+ if(page!=="scanner")stopScanner();
+ });
+});
+
+$("modal").addEventListener("click",e=>{
+ if(e.target===$("modal"))closeModal();
+});
+
+renderAll();
+</script>
+</body>
+</html>
